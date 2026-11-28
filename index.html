@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Linux &amp; System Topology Portal</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #11182e;
+      --card: #16203d;
+      --card-hover: #1c284c;
+      --border: #27365e;
+      --text: #e6ecff;
+      --muted: #98a8d0;
+      --accent: #38bdf8;
+      --accent-2: #a855f7;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at top right, rgba(56, 189, 248, 0.12), transparent 40%),
+                  radial-gradient(circle at bottom left, rgba(168, 85, 247, 0.12), transparent 45%),
+                  var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(17, 24, 46, 0.85);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .nav-wrap {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1rem;
+      letter-spacing: 0.01em;
+    }
+
+    .brand-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      box-shadow: 0 0 12px var(--accent);
+    }
+
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .nav-link {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.88rem;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      transition: 0.2s ease;
+    }
+
+    .nav-link:hover, .nav-link.active {
+      color: var(--text);
+      background: rgba(56, 189, 248, 0.12);
+      border-color: rgba(56, 189, 248, 0.35);
+    }
+
+    main {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 32px 20px 56px;
+    }
+
+    .hero {
+      margin-bottom: 28px;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.6rem, 3vw, 2.3rem);
+      margin-bottom: 10px;
+      background: linear-gradient(90deg, #ffffff, var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero p {
+      color: var(--muted);
+      max-width: 760px;
+      font-size: 0.98rem;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      padding: 14px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .filter-btn {
+      background: var(--card);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 7px 13px;
+      border-radius: 9px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .filter-btn:hover, .filter-btn.active {
+      color: var(--text);
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.16);
+    }
+
+    .search-input {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 12px;
+      font-size: 0.88rem;
+      min-width: 230px;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 18px;
+    }
+
+    .topic-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .topic-card:hover {
+      transform: translateY(-3px);
+      background: var(--card-hover);
+      border-color: rgba(56, 189, 248, 0.55);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .badge-cat {
+      background: rgba(168, 85, 247, 0.16);
+      color: #d8b4fe;
+      border: 1px solid rgba(168, 85, 247, 0.35);
+    }
+
+    .badge-ready {
+      background: rgba(34, 197, 94, 0.15);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.35);
+    }
+
+    .badge-soon {
+      background: rgba(245, 158, 11, 0.15);
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+
+    .mini-anim {
+      background: rgba(11, 16, 32, 0.75);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+      height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mini-anim svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    .pulse-dot {
+      animation: moveDot 2.4s linear infinite;
+    }
+
+    @keyframes moveDot {
+      0% { transform: translateX(0); opacity: 0.2; }
+      20% { opacity: 1; }
+      80% { opacity: 1; }
+      100% { transform: translateX(170px); opacity: 0.2; }
+    }
+
+    .topic-card h2 {
+      font-size: 1.08rem;
+      margin-bottom: 6px;
+    }
+
+    .topic-card p {
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 0.84rem;
+    }
+
+    .btn-open {
+      color: #061322;
+      background: var(--accent);
+      text-decoration: none;
+      font-weight: 700;
+      padding: 7px 13px;
+      border-radius: 9px;
+      transition: 0.2s ease;
+    }
+
+    .btn-open:hover {
+      filter: brightness(1.08);
+    }
+
+    .btn-disabled {
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 9px;
+      cursor: not-allowed;
+    }
+
+    .empty {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--muted);
+      border: 1px dashed var(--border);
+      border-radius: 14px;
+      grid-column: 1 / -1;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav-wrap">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span>Topology Hub</span>
+      </div>
+      <nav aria-label="Navigasi Utama">
+        <a class="nav-link active" href="index.html">Beranda</a>
+        <a class="nav-link" href="linux-boot.html">Linux Boot</a>
+        <a class="nav-link" href="netfilter-flow.html">Netfilter Flow</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1>Diagram Topologi &amp; Alur Interaktif</h1>
+      <p>
+        Koleksi diagram alur beranimasi untuk memahami mekanisme internal sistem Linux dan infrastruktur.
+        Klik setiap topik untuk membuka alur animasi penuh dan klik tiap <em>node</em> untuk melihat proses serta komponen yang terlibat.
+      </p>
+    </section>
+
+    <section class="controls" aria-label="Filter dan Pencarian">
+      <div class="filter-group" id="categoryFilters">
+        <button class="filter-btn active" data-cat="all">Semua</button>
+        <button class="filter-btn" data-cat="kernel">Kernel &amp; Boot</button>
+        <button class="filter-btn" data-cat="network">Networking</button>
+        <button class="filter-btn" data-cat="system">Sistem &amp; Proses</button>
+        <button class="filter-btn" data-cat="infra">Infrastruktur</button>
+      </div>
+
+      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+        <button class="filter-btn active" data-status="all">Semua Status</button>
+        <button class="filter-btn" data-status="ready">Tersedia</button>
+        <button class="filter-btn" data-status="soon">Segera Hadir</button>
+        <input id="searchInput" class="search-input" type="search" placeholder="Cari topik atau komponen..." />
+      </div>
+    </section>
+
+    <section class="grid" id="topicsGrid"></section>
+  </main>
+
+  <script>
+    const TOPICS = [
+      {
+        id: 'linux-boot',
+        title: 'Linux Boot Process (7 Tahap)',
+        category: 'kernel',
+        categoryLabel: 'Kernel & Boot',
+        status: 'ready',
+        href: 'linux-boot.html',
+        meta: '7 Node • BIOS/UEFI → LUKS → systemd',
+        desc: 'Alur booting Linux dari daya menyala, GRUB2, Kernel, initramfs, dekripsi LUKS & Plymouth, hingga systemd PID 1 dan sesi login.'
+      },
+      {
+        id: 'netfilter-flow',
+        title: 'Netfilter & Packet Flow',
+        category: 'network',
+        categoryLabel: 'Networking',
+        status: 'ready',
+        href: 'netfilter-flow.html',
+        meta: '6 Node • PREROUTING → INPUT/FORWARD → POSTROUTING',
+        desc: 'Visualisasi perjalanan paket jaringan di kernel Linux beserta hook netfilter, conntrack, NAT, dan percabangan rute.'
+      },
+      {
+        id: 'process-lifecycle',
+        title: 'Linux Process Lifecycle & Signals',
+        category: 'system',
+        categoryLabel: 'Sistem & Proses',
+        status: 'soon',
+        href: 'process-lifecycle.html',
+        meta: '6 State • fork/exec → Runnable → Zombie → wait()',
+        desc: 'Siklus hidup proses Linux, penjadwalan CPU, status sleeping vs zombie, serta efek sinyal SIGTERM, SIGKILL, dan SIGHUP.'
+      },
+      {
+        id: 'fhs-anatomy',
+        title: 'Filesystem Hierarchy Standard (FHS)',
+        category: 'system',
+        categoryLabel: 'Sistem & Proses',
+        status: 'soon',
+        href: 'fhs-anatomy.html',
+        meta: '9 Direktori • /, /etc, /var, /proc, /sys',
+        desc: 'Peta struktur direktori utama Linux, peran tiap folder, berkas konfigurasi penting, dan direktori virtual kernel.'
+      },
+      {
+        id: 'docker-npm-flow',
+        title: 'Reverse Proxy (NPM) & Container Flow',
+        category: 'infra',
+        categoryLabel: 'Infrastruktur',
+        status: 'soon',
+        href: 'docker-npm-flow.html',
+        meta: '5 Node • DNS/SSL → NPM → Bridge Network → App',
+        desc: 'Alur permintaan HTTPS dari luar menuju Nginx Proxy Manager, jaringan Docker internal, dan container aplikasi.'
+      }
+    ];
+
+    let activeCat = 'all';
+    let activeStatus = 'all';
+    let searchQuery = '';
+
+    const grid = document.getElementById('topicsGrid');
+    const searchInput = document.getElementById('searchInput');
+
+    function renderMiniSvg(accentColor = '#38bdf8') {
+      return `
+        <svg viewBox="0 0 260 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <line x1="34" y1="30" x2="226" y2="30" stroke="#33487a" stroke-width="2.5" stroke-dasharray="4 4"/>
+          <circle cx="34" cy="30" r="9" fill="#1e2d54" stroke="${accentColor}" stroke-width="2"/>
+          <circle cx="130" cy="30" r="9" fill="#1e2d54" stroke="#a855f7" stroke-width="2"/>
+          <circle cx="226" cy="30" r="9" fill="#1e2d54" stroke="#22c55e" stroke-width="2"/>
+          <circle class="pulse-dot" cx="34" cy="30" r="4.5" fill="${accentColor}"/>
+        </svg>
+      `;
+    }
+
+    function renderTopics() {
+      const q = searchQuery.trim().toLowerCase();
+      const filtered = TOPICS.filter(item => {
+        const matchCat = activeCat === 'all' || item.category === activeCat;
+        const matchStatus = activeStatus === 'all' || item.status === activeStatus;
+        const matchSearch = !q ||
+          item.title.toLowerCase().includes(q) ||
+          item.desc.toLowerCase().includes(q) ||
+          item.meta.toLowerCase().includes(q);
+        return matchCat && matchStatus && matchSearch;
+      });
+
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="empty">Tidak ada topik topologi yang cocok dengan filter atau kata kunci tersebut.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(item => {
+        const isReady = item.status === 'ready';
+        const statusBadge = isReady
+          ? `<span class="badge badge-ready">Tersedia</span>`
+          : `<span class="badge badge-soon">Segera Hadir</span>`;
+        const actionBtn = isReady
+          ? `<a class="btn-open" href="${item.href}">Buka Topologi →</a>`
+          : `<span class="btn-disabled">Dalam Rencana</span>`;
+        const dotColor = isReady ? '#38bdf8' : '#f59e0b';
+
+        return `
+          <article class="topic-card">
+            <div>
+              <div class="card-top" style="margin-bottom:10px;">
+                <span class="badge badge-cat">${item.categoryLabel}</span>
+                ${statusBadge}
+              </div>
+              <div class="mini-anim" style="margin-bottom:12px;">
+                ${renderMiniSvg(dotColor)}
+              </div>
+              <h2>${item.title}</h2>
+              <p>${item.desc}</p>
+            </div>
+            <div class="card-footer">
+              <span style="color:var(--muted);">${item.meta}</span>
+              ${actionBtn}
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    document.querySelectorAll('#categoryFilters .filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#categoryFilters .filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeCat = btn.dataset.cat;
+        renderTopics();
+      });
+    });
+
+    document.querySelectorAll('[data-status]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-status]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeStatus = btn.dataset.status;
+        renderTopics();
+      });
+    });
+
+    searchInput.addEventListener('input', e => {
+      searchQuery = e.target.value;
+      renderTopics();
+    });
+
+    renderTopics();
+  </script>
+</body>
+</html>
